@@ -126,7 +126,7 @@ fun AppBarTitleImage(
                     style = if (Kolt.layout.titleStyle == TitleStyle.Large) {
                         Kolt.layout.screenTitle
                     } else {
-                        Kolt.typography.body.mediumLarge.semiBold
+                        Kolt.typography.m3.titleLarge
                     },
                     color = tintColor
                 )
@@ -144,7 +144,7 @@ fun AppBarTitleImage(
                 Column(verticalArrangement = Arrangement.spacedBy(sizes.paddingXXSmall)) {
                     KoltText(
                         text = appBarTitle.title,
-                        style = appBarTitle.titleStyle?:Kolt.typography.body.mediumLarge.semiBold.noPadding,
+                        style = appBarTitle.titleStyle?:Kolt.typography.m3.titleLarge.noPadding,
                         color = tintColor,
                         modifier = Modifier.offset(y=1.dp)
                     )
@@ -152,7 +152,7 @@ fun AppBarTitleImage(
                         KoltText(
                             text = it,
                             style = appBarTitle.subTitleStyle
-                                ?: Kolt.typography.body.small.noPadding,
+                                ?: Kolt.typography.m3.bodySmall.noPadding,
                             color = tintColor,
                             modifier = Modifier.offset(y = 1.dp)
                         )

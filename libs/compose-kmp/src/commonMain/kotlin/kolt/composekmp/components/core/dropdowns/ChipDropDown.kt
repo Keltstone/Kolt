@@ -29,7 +29,7 @@ fun ChipDropDown(
     trailingIcon: UiImage? = null,
     chipBackground: Color = AssistChipDefaults.assistChipColors().containerColor,
     chipTextColor: Color = AssistChipDefaults.assistChipColors().labelColor,
-    chipTextStyle: TextStyle = Kolt.typography.body.medium,
+    chipTextStyle: TextStyle = Kolt.typography.m3.labelLarge,
     onItemSelected: (index: Int) -> Unit
 ) {
     DropDownSpinner(

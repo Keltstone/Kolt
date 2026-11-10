@@ -136,7 +136,7 @@ private fun BottomSheetContent(
             title?.let {
                 KoltText(
                     text = it,
-                    style = Kolt.typography.body.large.semiBold,
+                    style = Kolt.typography.m3.titleLarge,
                 )
             }
             if (showCloseButton) {

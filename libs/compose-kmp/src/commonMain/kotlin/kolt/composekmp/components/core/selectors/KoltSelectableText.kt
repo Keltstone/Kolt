@@ -167,7 +167,7 @@ object KoltSelectableDefaults{
 
     @Composable fun selectedText(
         textColor: Color = Kolt.colors.onMainSurface,
-        textStyle: TextStyle = Kolt.typography.body.medium,
+        textStyle: TextStyle = Kolt.typography.m3.bodyLarge,
         isHtml: Boolean = false,
         letterSpacing: TextUnit = TextUnit.Unspecified,
         textDecoration: TextDecoration? = null,
@@ -193,7 +193,7 @@ object KoltSelectableDefaults{
 
     @Composable fun unselectedText(
         textColor: Color = Kolt.colors.onMainSurface,
-        textStyle: TextStyle = Kolt.typography.body.medium,
+        textStyle: TextStyle = Kolt.typography.m3.bodyLarge,
         isHtml: Boolean = false,
         letterSpacing: TextUnit = TextUnit.Unspecified,
         textDecoration: TextDecoration? = null,

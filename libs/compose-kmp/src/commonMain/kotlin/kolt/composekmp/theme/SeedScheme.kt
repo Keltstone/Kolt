@@ -5,61 +5,56 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import kotlin.math.max
-import kotlin.math.min
+import androidx.compose.ui.graphics.toArgb
 
 /**
- * Material-style scheme from a [seed] colour, in plain HSL tones.
+ * Material 3 scheme from a [seed] colour, built from HCT tonal palettes (see [Hct]).
  *
- * ponytail: an approximation, not Material's HCT: hues/tones are close to M3 but not identical to
- * Android's wallpaper scheme. Swap in material-color-utilities (Android-only) if exact output matters.
+ * Tones (light / dark): primary 40/80, onPrimary 100/20, primaryContainer 90/30, onPrimaryContainer 10/90
+ * (same for secondary, tertiary, error); surface 98/6 with containers tinted by the neutral palette;
+ * outline 50/60, outlineVariant 80/30. Palettes: primary = seed hue, chroma clamped to 36..64;
+ * secondary = same hue, chroma 16; tertiary = hue+60, chroma 24; neutral chroma 6; neutral variant 8;
+ * error = fixed (hue 25, chroma 84). Tone gaps of 50+ between every on/background pair keep WCAG AA.
  */
 fun seedColorScheme(seed: Color, dark: Boolean): ColorScheme {
-    val (h, s, _) = seed.hsl()
-    val sat = s.coerceIn(0.45f, 0.9f)
-    fun tone(hue: Float, saturation: Float, t: Int) = Color.hsl((hue + 360f) % 360f, saturation, t / 100f)
-    // HSL tones don't guarantee contrast like HCT does: darken the light accent until white text passes 4.5:1.
-    fun p(t: Int) = tone(h, sat, t)
-    fun p4(t: Int) = (t downTo 10).map { p(it) }.firstOrNull { contrast(Color.White, it) >= 4.5f } ?: p(10)
-    fun s2(t: Int) = tone(h, sat * 0.3f, t)
-    fun t3(t: Int) = tone(h + 60f, sat * 0.5f, t)
-    fun n(t: Int) = tone(h, 0.08f, t)
-    fun nv(t: Int) = tone(h, 0.12f, t)
+    val hct = Hct.fromArgb(seed.toArgb())
+    val pri = TonalPalette(hct.hue, hct.chroma.coerceIn(36.0, 64.0))
+    val sec = TonalPalette(hct.hue, 16.0)
+    val ter = TonalPalette(hct.hue + 60.0, 24.0)
+    val neu = TonalPalette(hct.hue, 6.0)
+    val nv = TonalPalette(hct.hue, 8.0)
+    val err = TonalPalette(25.0, 84.0)
+    fun TonalPalette.c(t: Int) = Color(tone(t))
     return if (dark) darkColorScheme(
-        primary = p(80), onPrimary = p(20), primaryContainer = p(30), onPrimaryContainer = p(90),
-        secondary = s2(80), onSecondary = s2(20), secondaryContainer = s2(30), onSecondaryContainer = s2(90),
-        tertiary = t3(80), onTertiary = t3(20), tertiaryContainer = t3(30), onTertiaryContainer = t3(90),
-        background = n(10), onBackground = n(90), surface = n(10), onSurface = n(90),
-        surfaceVariant = nv(30), onSurfaceVariant = nv(80),
-        surfaceContainer = n(12), surfaceContainerHigh = n(17), surfaceContainerHighest = n(22),
-        outline = nv(60), outlineVariant = nv(30),
+        primary = pri.c(80), onPrimary = pri.c(20), primaryContainer = pri.c(30), onPrimaryContainer = pri.c(90),
+        inversePrimary = pri.c(40),
+        secondary = sec.c(80), onSecondary = sec.c(20), secondaryContainer = sec.c(30), onSecondaryContainer = sec.c(90),
+        tertiary = ter.c(80), onTertiary = ter.c(20), tertiaryContainer = ter.c(30), onTertiaryContainer = ter.c(90),
+        error = err.c(80), onError = err.c(20), errorContainer = err.c(30), onErrorContainer = err.c(90),
+        background = neu.c(6), onBackground = neu.c(90), surface = neu.c(6), onSurface = neu.c(90),
+        surfaceVariant = nv.c(30), onSurfaceVariant = nv.c(80), surfaceTint = pri.c(80),
+        inverseSurface = neu.c(90), inverseOnSurface = neu.c(20),
+        outline = nv.c(60), outlineVariant = nv.c(30),
+        surfaceBright = neu.c(24), surfaceDim = neu.c(6),
+        surfaceContainerLowest = neu.c(4), surfaceContainerLow = neu.c(10), surfaceContainer = neu.c(12),
+        surfaceContainerHigh = neu.c(17), surfaceContainerHighest = neu.c(22),
     ) else lightColorScheme(
-        primary = p4(40), onPrimary = Color.White, primaryContainer = p(90), onPrimaryContainer = p(10),
-        secondary = (40 downTo 10).map { s2(it) }.firstOrNull { contrast(Color.White, it) >= 4.5f } ?: s2(10), onSecondary = Color.White, secondaryContainer = s2(90), onSecondaryContainer = s2(10),
-        tertiary = (40 downTo 10).map { t3(it) }.firstOrNull { contrast(Color.White, it) >= 4.5f } ?: t3(10), onTertiary = Color.White, tertiaryContainer = t3(90), onTertiaryContainer = t3(10),
-        background = n(98), onBackground = n(10), surface = n(98), onSurface = n(10),
-        surfaceVariant = nv(90), onSurfaceVariant = nv(30),
-        surfaceContainer = n(94), surfaceContainerHigh = n(92), surfaceContainerHighest = n(90),
-        outline = nv(50), outlineVariant = nv(80),
+        primary = pri.c(40), onPrimary = pri.c(100), primaryContainer = pri.c(90), onPrimaryContainer = pri.c(10),
+        inversePrimary = pri.c(80),
+        secondary = sec.c(40), onSecondary = sec.c(100), secondaryContainer = sec.c(90), onSecondaryContainer = sec.c(10),
+        tertiary = ter.c(40), onTertiary = ter.c(100), tertiaryContainer = ter.c(90), onTertiaryContainer = ter.c(10),
+        error = err.c(40), onError = err.c(100), errorContainer = err.c(90), onErrorContainer = err.c(10),
+        background = neu.c(98), onBackground = neu.c(10), surface = neu.c(98), onSurface = neu.c(10),
+        surfaceVariant = nv.c(90), onSurfaceVariant = nv.c(30), surfaceTint = pri.c(40),
+        inverseSurface = neu.c(20), inverseOnSurface = neu.c(95),
+        outline = nv.c(50), outlineVariant = nv.c(80),
+        surfaceBright = neu.c(98), surfaceDim = neu.c(87),
+        surfaceContainerLowest = neu.c(100), surfaceContainerLow = neu.c(96), surfaceContainer = neu.c(94),
+        surfaceContainerHigh = neu.c(92), surfaceContainerHighest = neu.c(90),
     )
 }
 
 internal fun contrast(a: Color, b: Color): Float {
     val (hi, lo) = listOf(a.luminance(), b.luminance()).sortedDescending()
     return (hi + 0.05f) / (lo + 0.05f)
-}
-
-private fun Color.hsl(): Triple<Float, Float, Float> {
-    val mx = max(red, max(green, blue))
-    val mn = min(red, min(green, blue))
-    val l = (mx + mn) / 2f
-    val d = mx - mn
-    if (d == 0f) return Triple(0f, 0f, l)
-    val s = d / (1f - kotlin.math.abs(2f * l - 1f))
-    val h = when (mx) {
-        red -> ((green - blue) / d) % 6f
-        green -> (blue - red) / d + 2f
-        else -> (red - green) / d + 4f
-    } * 60f
-    return Triple((h + 360f) % 360f, s, l)
 }

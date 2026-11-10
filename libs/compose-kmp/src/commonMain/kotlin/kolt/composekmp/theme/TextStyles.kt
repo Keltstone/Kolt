@@ -1,6 +1,5 @@
 package kolt.composekmp.theme
 
-import androidx.compose.material3.Typography
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
@@ -53,6 +52,7 @@ val TextStyle.noto: TextStyle
     get() = this.copy(fontFamily = GoogleFonts.notoFamily)
 
 
+@Suppress("DEPRECATION") // alias getters read the deprecated steps on purpose
 data class BaseTextStyles(
     val baseTextStyle: TextStyle = TextStyle.Default,
     @Deprecated("Use body.minimum (or title.minimum).", ReplaceWith("body.minimum"))
@@ -112,6 +112,11 @@ data class BaseTextStyles(
     /** Every step of the scale, for running text. Same styles as the `text*` steps. */
     val body: TextScale = TextScale(this)
 
+    /** The exact Material 3 type scale. The way to style text on Android. */
+    val m3: M3TextRoles = M3TextRoles(baseTextStyle)
+    /** The Apple text styles (Dynamic Type). The way to style text on iOS. */
+    val apple: AppleTextRoles = AppleTextRoles(baseTextStyle)
+
     // ── Material3-compatible aliases ──────────────────────────────────────────
     // These allow components designed with M3 typography names to work with the
     // Kolt theme without mechanical find-and-replace in each file.
@@ -119,49 +124,49 @@ data class BaseTextStyles(
     // text scale shifted by ~2 steps).
 
     /** M3 alias → [textXXSmall] */
-    @Deprecated("Not an M3 role. Use body.xxSmall (identical).", ReplaceWith("body.xxSmall"))
+    @Deprecated("Not the exact M3 role; use m3.labelSmall.", ReplaceWith("m3.labelSmall"))
     val bodyXXXSmall: TextStyle get() = body.xxSmall
     /** M3 alias → [textXSmall] */
-    @Deprecated("Not an M3 role. Use body.xSmall (identical).", ReplaceWith("body.xSmall"))
+    @Deprecated("Not the exact M3 role; use m3.labelSmall.", ReplaceWith("m3.labelSmall"))
     val bodyXSmall: TextStyle get() = body.xSmall
     /** M3 alias → [textSmall] */
-    @Deprecated("Size differs from the M3 role. Use body.small (identical).", ReplaceWith("body.small"))
+    @Deprecated("Not the exact M3 role; use m3.bodySmall.", ReplaceWith("m3.bodySmall"))
     val bodySmall: TextStyle get() = body.small
     /** M3 alias → [textMedium] */
-    @Deprecated("Size differs from the M3 role. Use body.medium (identical).", ReplaceWith("body.medium"))
+    @Deprecated("Not the exact M3 role; use m3.bodyMedium.", ReplaceWith("m3.bodyMedium"))
     val bodyMedium: TextStyle get() = body.medium
     /** M3 alias → [textMediumMid] */
-    @Deprecated("Not an M3 role. Use body.mediumMid (identical).", ReplaceWith("body.mediumMid"))
+    @Deprecated("Not the exact M3 role; use m3.bodyLarge.", ReplaceWith("m3.bodyLarge"))
     val bodyMediumLarge: TextStyle get() = body.mediumMid
     /** M3 alias → [textLarge] */
-    @Deprecated("Size differs from the M3 role. Use body.large (identical).", ReplaceWith("body.large"))
+    @Deprecated("Not the exact M3 role; use m3.bodyLarge.", ReplaceWith("m3.bodyLarge"))
     val bodyLarge: TextStyle get() = body.large
     /** M3 alias → [textSmall] */
-    @Deprecated("Size differs from the M3 role. Use body.small (identical).", ReplaceWith("body.small"))
+    @Deprecated("Not the exact M3 role; use m3.labelSmall.", ReplaceWith("m3.labelSmall"))
     val labelSmall: TextStyle get() = body.small
     /** M3 alias → [textSmallMedium] */
-    @Deprecated("Size differs from the M3 role. Use body.smallMedium (identical).", ReplaceWith("body.smallMedium"))
+    @Deprecated("Not the exact M3 role; use m3.labelMedium.", ReplaceWith("m3.labelMedium"))
     val labelMedium: TextStyle get() = body.smallMedium
     /** M3 alias → [textMedium] */
-    @Deprecated("Size differs from the M3 role. Use body.medium (identical).", ReplaceWith("body.medium"))
+    @Deprecated("Not the exact M3 role; use m3.labelLarge.", ReplaceWith("m3.labelLarge"))
     val labelLarge: TextStyle get() = body.medium
     /** M3 alias → [textMediumLarge] */
-    @Deprecated("Size differs from the M3 role. Use body.mediumLarge (identical).", ReplaceWith("body.mediumLarge"))
+    @Deprecated("Not the exact M3 role; use m3.titleSmall.", ReplaceWith("m3.titleSmall"))
     val titleSmall: TextStyle get() = body.mediumLarge
     /** M3 alias → [textLarge] */
-    @Deprecated("Size differs from the M3 role. Use body.large (identical).", ReplaceWith("body.large"))
+    @Deprecated("Not the exact M3 role; use m3.titleMedium.", ReplaceWith("m3.titleMedium"))
     val titleMedium: TextStyle get() = body.large
     /** M3 alias → [textXLarge] */
-    @Deprecated("Size differs from the M3 role. Use body.xLarge (identical).", ReplaceWith("body.xLarge"))
+    @Deprecated("Not the exact M3 role; use m3.titleLarge.", ReplaceWith("m3.titleLarge"))
     val titleLarge: TextStyle get() = body.xLarge
     /** M3 alias → [textXXLarge] */
-    @Deprecated("Size differs from the M3 role. Use body.xxLarge (identical).", ReplaceWith("body.xxLarge"))
+    @Deprecated("Not the exact M3 role; use m3.headlineSmall.", ReplaceWith("m3.headlineSmall"))
     val headlineSmall: TextStyle get() = body.xxLarge
     /** M3 alias → [textXXXLarge] */
-    @Deprecated("Size differs from the M3 role. Use body.xxxLarge (identical).", ReplaceWith("body.xxxLarge"))
+    @Deprecated("Not the exact M3 role; use m3.headlineMedium.", ReplaceWith("m3.headlineMedium"))
     val headlineMedium: TextStyle get() = body.xxxLarge
     /** M3 alias → [textBig] */
-    @Deprecated("Size differs from the M3 role. Use body.big (identical).", ReplaceWith("body.big"))
+    @Deprecated("Not the exact M3 role; use m3.displaySmall.", ReplaceWith("m3.displaySmall"))
     val displaySmall: TextStyle get() = body.big
 }
 
@@ -242,60 +247,47 @@ internal fun createBaseTypography(baseSize: Sizes, fontFamily: FontFamily?): Bas
 }
 
 /**
- * The whole Kolt size scale under one role. Properties reference [BaseTextStyles]' `text*`
+ * The whole Kolt size scale under one role. **Android UI uses [M3TextRoles] (`Kolt.typography.m3`) only**;
+ * steps whose size is not an M3 size (6-10, 13, 15, 17, 18, 20, 40, 48 sp) are deprecated and kept for
+ * compatibility. The surviving steps equal M3 sizes only when `compactText = false` (the default).
+ * Properties reference [BaseTextStyles]' `text*`
  * styles directly (no copies). New steps go at the end, like the constructor params.
  */
 @Suppress("DEPRECATION") // reads the text* storage; public API is this class
 class TextScale internal constructor(steps: BaseTextStyles) {
+    @Deprecated("Not an M3 size. Use Kolt.typography.m3.labelSmall.", ReplaceWith("Kolt.typography.m3.labelSmall", "kolt.composekmp.theme.Kolt"))
     val minimum: TextStyle = steps.textMinimum
+    @Deprecated("Not an M3 size. Use Kolt.typography.m3.labelSmall.", ReplaceWith("Kolt.typography.m3.labelSmall", "kolt.composekmp.theme.Kolt"))
     val tiny: TextStyle = steps.textTiny
+    @Deprecated("Not an M3 size. Use Kolt.typography.m3.labelSmall.", ReplaceWith("Kolt.typography.m3.labelSmall", "kolt.composekmp.theme.Kolt"))
     val xxxSmall: TextStyle = steps.textXXXSmall
+    @Deprecated("Not an M3 size. Use Kolt.typography.m3.labelSmall.", ReplaceWith("Kolt.typography.m3.labelSmall", "kolt.composekmp.theme.Kolt"))
     val xxSmall: TextStyle = steps.textXXSmall
+    @Deprecated("Not an M3 size. Use Kolt.typography.m3.labelSmall.", ReplaceWith("Kolt.typography.m3.labelSmall", "kolt.composekmp.theme.Kolt"))
     val xSmall: TextStyle = steps.textXSmall
     val xSmallMedium: TextStyle = steps.textXSmallMedium
     val small: TextStyle = steps.textSmall
+    @Deprecated("Not an M3 size. Use Kolt.typography.m3.labelMedium.", ReplaceWith("Kolt.typography.m3.labelMedium", "kolt.composekmp.theme.Kolt"))
     val smallMedium: TextStyle = steps.textSmallMedium
     val medium: TextStyle = steps.textMedium
+    @Deprecated("Not an M3 size. Use Kolt.typography.m3.bodyMedium.", ReplaceWith("Kolt.typography.m3.bodyMedium", "kolt.composekmp.theme.Kolt"))
     val mediumMid: TextStyle = steps.textMediumMid
     val mediumLarge: TextStyle = steps.textMediumLarge
+    @Deprecated("Not an M3 size. Use Kolt.typography.m3.bodyLarge.", ReplaceWith("Kolt.typography.m3.bodyLarge", "kolt.composekmp.theme.Kolt"))
     val mediumLargeMid: TextStyle = steps.textMediumLargeMid
+    @Deprecated("Not an M3 size. Use Kolt.typography.m3.titleMedium.", ReplaceWith("Kolt.typography.m3.titleMedium", "kolt.composekmp.theme.Kolt"))
     val large: TextStyle = steps.textLarge
+    @Deprecated("Not an M3 size. Use Kolt.typography.m3.titleLarge.", ReplaceWith("Kolt.typography.m3.titleLarge", "kolt.composekmp.theme.Kolt"))
     val xLarge: TextStyle = steps.textXLarge
     val xLargeMid: TextStyle = steps.textXLargeMid
     val xxLarge: TextStyle = steps.textXXLarge
     val xxxLarge: TextStyle = steps.textXXXLarge
     val big: TextStyle = steps.textBig
     val xBig: TextStyle = steps.textXBig
+    @Deprecated("Not an M3 size. Use Kolt.typography.m3.displayMedium.", ReplaceWith("Kolt.typography.m3.displayMedium", "kolt.composekmp.theme.Kolt"))
     val huge: TextStyle = steps.textHuge
+    @Deprecated("Not an M3 size. Use Kolt.typography.m3.displayLarge.", ReplaceWith("Kolt.typography.m3.displayLarge", "kolt.composekmp.theme.Kolt"))
     val giant: TextStyle = steps.textGiant
-}
-
-/**
- * Material3 [Typography] for `MaterialTheme`, so Material components use the Kolt font and scale.
- * Internal: app code uses [BaseTextStyles]' steps / [TextScale] sets plus weight extensions.
- * Sizes follow the M3 baseline, except display, capped at the top of the Kolt scale.
- */
-internal fun createTextRoles(steps: BaseTextStyles): Typography {
-    val body = steps.body
-    fun TextStyle.role(lineHeight: Int, letterSpacing: Double, weight: FontWeight = FontWeight.Normal) =
-        copy(fontWeight = weight, lineHeight = lineHeight.sp, letterSpacing = letterSpacing.sp)
-    return Typography(
-        displayLarge = body.giant.role(56, -0.25),
-        displayMedium = body.huge.role(48, 0.0),
-        displaySmall = body.xBig.role(44, 0.0),
-        headlineLarge = body.big.role(40, 0.0),
-        headlineMedium = body.xxxLarge.role(36, 0.0),
-        headlineSmall = body.xxLarge.role(32, 0.0),
-        titleLarge = body.xLargeMid.role(28, 0.0),
-        titleMedium = body.mediumLarge.role(24, 0.15, FontWeight.Medium),
-        titleSmall = body.medium.role(20, 0.1, FontWeight.Medium),
-        bodyLarge = body.mediumLarge.role(24, 0.5),
-        bodyMedium = body.medium.role(20, 0.25),
-        bodySmall = body.small.role(16, 0.4),
-        labelLarge = body.medium.role(20, 0.1, FontWeight.Medium),
-        labelMedium = body.small.role(16, 0.5, FontWeight.Medium),
-        labelSmall = body.xSmallMedium.role(16, 0.5, FontWeight.Medium),
-    )
 }
 
 val TextStyle.thin get() = this.copy(fontWeight = FontWeight.Thin)

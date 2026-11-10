@@ -92,14 +92,14 @@ object KoltDropdownDefaults {
 
     @Composable
     fun defaultLabelStyle() = DropdownItemStyle(
-        textStyle = MaterialTheme.typography.labelMedium,
+        textStyle = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(start = 4.dp, bottom = 2.dp)
     )
 
     @Composable
     fun defaultPlaceholderStyle() = DropdownItemStyle(
-        textStyle = MaterialTheme.typography.bodyMedium,
+        textStyle = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
     )
 

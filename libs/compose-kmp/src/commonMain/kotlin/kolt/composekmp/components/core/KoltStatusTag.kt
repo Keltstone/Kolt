@@ -75,9 +75,9 @@ private fun tagDimensions(size: StatusTagSize): TagDimensions {
     val typography = Kolt.typography
     return remember(size, sizes, typography) {
         when (size) {
-            StatusTagSize.Small  -> TagDimensions(sizes.paddingXSmallPlus, sizes.paddingXXSmall, sizes.iconXXSmall, typography.body.xSmall)
-            StatusTagSize.Medium -> TagDimensions(sizes.paddingSmall,      sizes.paddingXSmall,  sizes.iconXSmall,  typography.body.small)
-            StatusTagSize.Large  -> TagDimensions(sizes.paddingSmallMedium, sizes.paddingXSmallPlus, sizes.iconSmall, typography.body.medium)
+            StatusTagSize.Small  -> TagDimensions(sizes.paddingXSmallPlus, sizes.paddingXXSmall, sizes.iconXXSmall, typography.m3.labelSmall)
+            StatusTagSize.Medium -> TagDimensions(sizes.paddingSmall,      sizes.paddingXSmall,  sizes.iconXSmall,  typography.m3.labelMedium)
+            StatusTagSize.Large  -> TagDimensions(sizes.paddingSmallMedium, sizes.paddingXSmallPlus, sizes.iconSmall, typography.m3.labelLarge)
         }
     }
 }

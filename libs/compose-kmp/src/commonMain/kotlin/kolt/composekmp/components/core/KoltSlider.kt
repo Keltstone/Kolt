@@ -205,7 +205,7 @@ fun KoltSlider(
             ) {
                 KoltText(
                     text = UiText.DynamicString(value.roundToInt().toString()),
-                    style = Kolt.typography.body.xxSmall.semiBold,
+                    style = Kolt.typography.m3.labelSmall,
                     color = Kolt.colors.onPrimary
                 )
             }

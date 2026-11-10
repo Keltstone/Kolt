@@ -236,7 +236,7 @@ fun DrawerState.DrawerLayoutMenuItem(
             }
             KoltText(
                 text = item.menuTitle,
-                style = item.textStyle ?: typography.body.medium,
+                style = item.textStyle ?: typography.m3.labelLarge,
                 color = textColor ,
                 modifier = Modifier.padding()
             )

@@ -28,7 +28,7 @@ data class DrawerItem(
             showTopDivider: Boolean = false,
             showBottomDivider: Boolean = false,
             closeDrawer: Boolean = true,
-            textStyle: TextStyle = Kolt.typography.body.medium,
+            textStyle: TextStyle = Kolt.typography.m3.labelLarge,
             verticalPadding: Dp = Kolt.sizes.paddingSmallMedium,
             drawerIdentifier: () -> DrawerIdentifier,
         ) = DrawerItem(

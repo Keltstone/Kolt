@@ -38,10 +38,29 @@ class ThemeProvidersTest {
     }
 
     @Test
-    fun koltThemeWithoutArgsKeepsKoltPalette() = runComposeUiTest {
+    fun koltThemeWithoutArgsIsFixedKeelPassBlueNotDynamic() = runComposeUiTest {
         var primary: androidx.compose.ui.graphics.Color? = null
         setContent { KoltTheme(isDarkTheme = false) { primary = Kolt.colors.primary } }
-        assertEquals(getLightColors().primary, primary)
+        assertEquals(KoltSeed.KeelPassBlue.scheme(false).primary, primary)
+    }
+
+    @Test
+    fun expressiveFallsBackToKeelPassBlueWithoutDynamicColour() = runComposeUiTest {
+        var primary: androidx.compose.ui.graphics.Color? = null
+        setContent { KoltTheme(isDarkTheme = true, palette = KoltPalette.Expressive) { primary = Kolt.colors.primary } }
+        assertEquals(KoltSeed.KeelPassBlue.scheme(true).primary, primary) // desktop has no wallpaper/accent
+    }
+
+    @Test
+    fun namedSeedAndCompactTextFlagLeaveM3RolesUntouched() = runComposeUiTest {
+        var teal: androidx.compose.ui.graphics.Color? = null
+        val sizes = mutableListOf<androidx.compose.ui.unit.TextUnit>()
+        setContent {
+            KoltTheme(isDarkTheme = false, palette = KoltPalette.Fixed(KoltSeed.Teal)) { teal = Kolt.colors.primary; sizes += Kolt.typography.m3.bodyLarge.fontSize }
+            KoltTheme(isDarkTheme = false, compactText = true) { sizes += Kolt.typography.m3.bodyLarge.fontSize }
+        }
+        assertEquals(KoltSeed.Teal.scheme(false).primary, teal)
+        assertEquals(listOf(16.sp, 16.sp), sizes)
     }
 
     @Test

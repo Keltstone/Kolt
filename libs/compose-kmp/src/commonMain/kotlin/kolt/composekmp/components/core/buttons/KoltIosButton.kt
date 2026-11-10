@@ -155,7 +155,7 @@ fun KoltIosButton(
             text?.let {
                 KoltText(
                     text = it,
-                    style = Kolt.typography.body.medium.copy(fontWeight = FontWeight.Medium),
+                    style = Kolt.typography.m3.labelLarge,
                     color = contentColor,
                     textAlign = TextAlign.Center
                 )

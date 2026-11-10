@@ -71,7 +71,7 @@ fun <T> AsyncStateBox(
             KoltText(
                 text = message?.let { UiText.DynamicString(it) }
                     ?: UiText.DynamicString("Something went wrong"),
-                style = Kolt.typography.body.medium,
+                style = Kolt.typography.m3.bodyMedium,
                 color = Kolt.colors.error,
             )
         }

@@ -32,7 +32,7 @@ fun KoltHighlightText(
     text: String,
     query: String,
     modifier: Modifier = Modifier,
-    style: TextStyle = Kolt.typography.body.medium,
+    style: TextStyle = Kolt.typography.m3.bodyMedium,
     color: Color = Kolt.colors.onMainSurface,
     highlightStyle: SpanStyle = SpanStyle(
         background = Kolt.colors.primary.copy(alpha = 0.20f),

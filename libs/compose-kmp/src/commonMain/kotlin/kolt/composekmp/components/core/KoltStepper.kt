@@ -130,7 +130,7 @@ fun KoltStepper(
                     ) {
                         KoltText(
                             text = step.title,
-                            style = Kolt.typography.body.medium.semiBold,
+                            style = Kolt.typography.m3.labelLarge,
                             color = when (step.state) {
                                 StepState.INACTIVE -> inactiveColor
                                 else -> Kolt.colors.onMainSurface
@@ -141,7 +141,7 @@ fun KoltStepper(
                             Spacer(modifier = Modifier.height(4.dp))
                             KoltText(
                                 text = step.description,
-                                style = Kolt.typography.body.xSmall,
+                                style = Kolt.typography.m3.labelSmall,
                                 color = Kolt.colors.onMainSurface.copy(alpha = 0.6f)
                             )
                         }
@@ -230,7 +230,7 @@ fun KoltStepper(
 
                         KoltText(
                             text = step.title,
-                            style = Kolt.typography.body.small.semiBold,
+                            style = Kolt.typography.m3.labelMedium,
                             color = when (step.state) {
                                 StepState.INACTIVE -> inactiveColor
                                 else -> Kolt.colors.onMainSurface
@@ -242,7 +242,7 @@ fun KoltStepper(
                             Spacer(modifier = Modifier.height(2.dp))
                             KoltText(
                                 text = step.description,
-                                style = Kolt.typography.body.xxSmall,
+                                style = Kolt.typography.m3.labelSmall,
                                 color = Kolt.colors.onMainSurface.copy(alpha = 0.5f),
                                 textAlign = TextAlign.Center
                             )
@@ -316,14 +316,14 @@ private fun StepNode(
             StepState.ACTIVE -> {
                 KoltText(
                     text = UiText.DynamicString((index + 1).toString()),
-                    style = Kolt.typography.body.xSmall.semiBold,
+                    style = Kolt.typography.m3.labelSmall,
                     color = activeColor
                 )
             }
             StepState.INACTIVE -> {
                 KoltText(
                     text = UiText.DynamicString((index + 1).toString()),
-                    style = Kolt.typography.body.xSmall,
+                    style = Kolt.typography.m3.labelSmall,
                     color = inactiveColor.copy(alpha = 0.7f)
                 )
             }

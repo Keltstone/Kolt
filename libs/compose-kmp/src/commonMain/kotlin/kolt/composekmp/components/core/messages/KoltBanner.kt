@@ -170,8 +170,8 @@ fun KoltBanner(
         horizontal = Kolt.sizes.paddingSmallMedium,
         vertical = Kolt.sizes.paddingSmall,
     ),
-    titleStyle: TextStyle = Kolt.typography.body.small.semiBold,
-    messageStyle: TextStyle = Kolt.typography.body.small,
+    titleStyle: TextStyle = Kolt.typography.m3.titleSmall,
+    messageStyle: TextStyle = Kolt.typography.m3.bodyMedium,
 ) {
     Row(
         modifier = modifier

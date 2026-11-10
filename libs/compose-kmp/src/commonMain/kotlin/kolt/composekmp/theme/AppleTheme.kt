@@ -26,7 +26,7 @@ fun AppleTheme(
     isDarkTheme: Boolean? = null,
     tint: Color? = null,
     font: AppFont = AppFont.Custom(FontFamily.Default),
-    compactText: Boolean = true,
+    compactText: Boolean = false,
     customize: (KoltThemeSpec) -> KoltThemeSpec = { it },
     content: @Composable () -> Unit,
 ) {

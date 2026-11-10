@@ -15,13 +15,16 @@ internal expect fun wallpaperColorScheme(isDark: Boolean): ColorScheme?
 /**
  * The Kolt theme (Material 3). With no arguments it is [CompositionBaseProvider] plus the M3
  * `Kolt.layout`. To theme an app:
- * 1. pass a palette: [colorScheme], else [seed] (see [seedColorScheme]), else [useWallpaper]
- *    (Android 12+), else the Kolt palette;
+ * 1. pick a [palette]: a fixed named [KoltSeed] scheme (default `KoltPalette.Fixed(KoltSeed.KeelPassBlue)`)
+ *    or [KoltPalette.Expressive] (dynamic colour, only when asked for). [colorScheme] overrides both;
  * 2. override only what differs from the base in [customize]:
  *    `customize = { it.copy(layout = it.layout.copy(screenSide = 28.dp)) }`;
  * 3. wrap the app root. Nothing else: no per-app token layer, no copied components.
  *
- * [compactText] = true (default) keeps the Android <400dp text down-scaling; false uses the exact M3 scale.
+ * [seed] and [useWallpaper] are superseded by [palette] and kept for compatibility.
+ *
+ * Text: style with `Kolt.typography.m3` roles (exact M3 scale, never width-scaled). [compactText] only
+ * affects the deprecated size steps: false (default) leaves them unscaled, true keeps the Android <400dp down-scaling.
  */
 @Composable
 fun KoltTheme(
@@ -30,18 +33,20 @@ fun KoltTheme(
     colorScheme: ColorScheme? = null,
     seed: Color? = null,
     useWallpaper: Boolean = false,
-    compactText: Boolean = true,
+    compactText: Boolean = false,
+    palette: KoltPalette = KoltPalette.Default,
     customize: (KoltThemeSpec) -> KoltThemeSpec = { it },
     content: @Composable () -> Unit,
 ) {
     val dark = isDarkTheme ?: isSystemInDarkTheme()
     val scheme = colorScheme
         ?: seed?.let { seedColorScheme(it, dark) }
-        ?: if (useWallpaper) wallpaperColorScheme(dark) else null
+        ?: (if (useWallpaper) wallpaperColorScheme(dark) else null)
+        ?: palette.resolve(dark)
     val preset = remember(scheme, dark) {
         KoltPreset(scheme = scheme) { base, roles ->
             base.copy(
-                colors = scheme?.let { base.colors.withScheme(it).withSuccess(dark) } ?: base.colors,
+                colors = base.colors.withScheme(scheme).withSuccess(dark),
                 layout = base.layout.withText(roles.headlineMedium, roles.bodyMedium, roles.bodyLarge, roles.labelMedium),
             )
         }
@@ -52,6 +57,7 @@ fun KoltTheme(
 /** Replaced by [KoltTheme] (same palette options; its layout is now plain M3). */
 @Deprecated("Use KoltTheme(customize = …); layout values are now M3 compact by default.", ReplaceWith("KoltTheme(isDarkTheme, font, colorScheme ?: M3Schemes.blue(isDarkTheme ?: false), seed, useWallpaper, content = content)"))
 @Composable
+@Suppress("DEPRECATION")
 fun GoogleTheme(
     isDarkTheme: Boolean? = null,
     colorScheme: ColorScheme? = null,

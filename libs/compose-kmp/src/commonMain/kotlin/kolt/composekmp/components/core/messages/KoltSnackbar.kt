@@ -149,7 +149,7 @@ private fun KoltSnackbarItem(snackbarData: SnackbarData) {
             }
             KoltText(
                 text = snackbarData.visuals.message.toUiText(),
-                style = Kolt.typography.body.small,
+                style = Kolt.typography.m3.bodyMedium,
                 color = contentColor,
             )
         }

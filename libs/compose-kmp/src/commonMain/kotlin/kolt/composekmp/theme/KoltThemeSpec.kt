@@ -34,7 +34,9 @@ internal class KoltPreset(
 /**
  * Wraps [CompositionBaseProvider] (Kolt.* defaults, fonts, dark mode untouched), then re-provides
  * the locals with [preset] and the app's [customize] applied.
- * [compactText] = false drops the Android <400dp text down-scaling and uses the exact M3 scale.
+ * [compactText] = false (the default on every theme) keeps the font steps at their unscaled values; true keeps
+ * the Android <400dp step down-scaling. The M3 / Apple roles are never width-scaled either way. Only font
+ * sizes change with this flag: paddings, icons and radii are untouched.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,11 +50,11 @@ internal fun KoltThemeProvider(
 ) {
     CompositionBaseProvider(isDarkTheme = isDarkTheme, font = font) {
         val current = KoltThemeSpec(Kolt.colors, Kolt.sizes, Kolt.typography, Kolt.layout)
-        val uiSizes = if (compactText) Kolt.uiSizes else defaultUiSizes()
-        val base = if (compactText) current else current.copy(
-            sizes = defaultSizes(),
-            typography = createBaseTypography(defaultSizes(), current.typography.baseTextStyle.fontFamily),
-        )
+        val uiSizes = if (compactText) Kolt.uiSizes else Kolt.uiSizes.withDefaultFonts(defaultUiSizes())
+        val base = if (compactText) current else {
+            val sizes = current.sizes.withDefaultFonts(defaultSizes())
+            current.copy(sizes = sizes, typography = createBaseTypography(sizes, current.typography.baseTextStyle.fontFamily))
+        }
         val spec = remember(base, preset, customize) {
             customize(preset.spec(base, preset.roles(base.typography)))
         }
@@ -74,3 +76,23 @@ internal fun KoltThemeProvider(
         }
     }
 }
+
+private fun Sizes.withDefaultFonts(d: Sizes) = copy(
+    fontSizeMinimum = d.fontSizeMinimum, fontSizeTiny = d.fontSizeTiny, fontSizeXXXSmall = d.fontSizeXXXSmall,
+    fontSizeXXSmall = d.fontSizeXXSmall, fontSizeXSmall = d.fontSizeXSmall, fontSizeXSmallMedium = d.fontSizeXSmallMedium,
+    fontSizeSmall = d.fontSizeSmall, fontSizeSmallMedium = d.fontSizeSmallMedium, fontSizeMedium = d.fontSizeMedium,
+    fontSizeMediumMid = d.fontSizeMediumMid, fontSizeMediumLarge = d.fontSizeMediumLarge, fontSizeLarge = d.fontSizeLarge,
+    fontSizeXLarge = d.fontSizeXLarge, fontSizeXXLarge = d.fontSizeXXLarge, fontSizeXXXLarge = d.fontSizeXXXLarge,
+    fontSizeBig = d.fontSizeBig, fontSizeXBig = d.fontSizeXBig, fontSizeHuge = d.fontSizeHuge, fontSizeGiant = d.fontSizeGiant,
+    fontSizeMediumLargeMid = d.fontSizeMediumLargeMid, fontSizeXLargeMid = d.fontSizeXLargeMid,
+)
+
+private fun UiSizes.withDefaultFonts(d: UiSizes) = copy(
+    fontSizeMinimum = d.fontSizeMinimum, fontSizeTiny = d.fontSizeTiny, fontSizeXXXSmall = d.fontSizeXXXSmall,
+    fontSizeXXSmall = d.fontSizeXXSmall, fontSizeXSmall = d.fontSizeXSmall, fontSizeXSmallMedium = d.fontSizeXSmallMedium,
+    fontSizeSmall = d.fontSizeSmall, fontSizeSmallMedium = d.fontSizeSmallMedium, fontSizeMedium = d.fontSizeMedium,
+    fontSizeMediumMid = d.fontSizeMediumMid, fontSizeMediumLarge = d.fontSizeMediumLarge, fontSizeLarge = d.fontSizeLarge,
+    fontSizeXLarge = d.fontSizeXLarge, fontSizeXXLarge = d.fontSizeXXLarge, fontSizeXXXLarge = d.fontSizeXXXLarge,
+    fontSizeBig = d.fontSizeBig, fontSizeXBig = d.fontSizeXBig, fontSizeHuge = d.fontSizeHuge, fontSizeGiant = d.fontSizeGiant,
+    fontSizeMediumLargeMid = d.fontSizeMediumLargeMid, fontSizeXLargeMid = d.fontSizeXLargeMid,
+)

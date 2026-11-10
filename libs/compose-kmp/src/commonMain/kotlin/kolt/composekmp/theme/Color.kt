@@ -87,8 +87,35 @@ data class BaseColors(
     /** Border / divider outline colour. Alias for [dividerColor]. */
     val outline: Color get() = dividerColor
 
+    /** M3 surface colour. Defaults to [background]. */
+    val surface: Color get() = background
+
+    /** M3 on-surface colour. Defaults to [onMainSurface]. */
+    val onSurface: Color get() = onMainSurface
+
+    /** M3 on-surface-variant colour. Defaults to [subText]. */
+    val onSurfaceVariant: Color get() = subText
+
+    /** M3 surface-container role. Defaults to [mainSurface] / [greyCardContainer]. */
+    val surfaceContainer: Color get() = mainSurface
+
+    /** M3 surface-container-high role. Defaults to [secondarySurface]. */
+    val surfaceContainerHigh: Color get() = secondarySurface
+
+    /** M3 surface-container-highest role. Defaults to [tertiaryCardContainer]. */
+    val surfaceContainerHighest: Color get() = tertiaryCardContainer
+
     /** M3 alias for [primaryCardContainer]. */
     val primaryContainer: Color get() = primaryCardContainer
+
+    /** M3 on-primary-container role. Defaults to [onPrimaryCardContainer]. */
+    val onPrimaryContainer: Color get() = onPrimaryCardContainer
+
+    /** M3 secondary-container role. Defaults to [secondaryCardContainer]. */
+    val secondaryContainer: Color get() = secondaryCardContainer
+
+    /** M3 on-secondary-container role. Defaults to [onSecondaryCardContainer]. */
+    val onSecondaryContainer: Color get() = onSecondaryCardContainer
 
     /** Generic "success" colour. Defaults to [primary] (green-branded apps). */
     val success: Color get() = successOverride.takeOrElse { primary }

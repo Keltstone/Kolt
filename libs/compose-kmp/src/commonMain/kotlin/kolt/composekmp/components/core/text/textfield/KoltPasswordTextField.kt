@@ -71,7 +71,7 @@ fun KoltPasswordTextField(
     placeholder: UiText? = null,
     helperText: UiText? = null,
     enabled: Boolean = true,
-    textStyle: TextStyle = Kolt.typography.body.mediumMid.semiBold,
+    textStyle: TextStyle = Kolt.typography.m3.bodyLarge,
     keyboardOptions: KeyboardOptions = KeyboardOptions(
         keyboardType = KeyboardType.Password,
         imeAction = ImeAction.Done,
@@ -82,7 +82,7 @@ fun KoltPasswordTextField(
     labelStyle: TextFieldItemStyle = KoltTextFieldDefaults.defaultLabel(),
     placeHolderStyle: TextFieldItemStyle = KoltTextFieldDefaults.defaultItem(
         unselectedColor = Kolt.colors.subText.copy(alpha = 0.8f),
-        unselectedTextStyle = Kolt.typography.body.medium,
+        unselectedTextStyle = Kolt.typography.m3.bodySmall,
     ),
     helperStyle: TextFieldItemStyle = KoltTextFieldDefaults.defaultHelper(),
     errorConfig: FieldError = FieldError.Default,

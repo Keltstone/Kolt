@@ -185,7 +185,7 @@ private fun BadgeIndicator(
             ) {
                 KoltText(
                     text = badge.displayText,
-                    style = Kolt.typography.body.xxSmall,
+                    style = Kolt.typography.m3.labelSmall,
                     color = contentColor,
                     maxLines = 1,
                 )

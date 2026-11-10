@@ -29,7 +29,7 @@ fun KoltImageText(
     text: UiText,
     modifier: Modifier = Modifier,
     color: Color = Kolt.colors.onMainSurface,
-    style: TextStyle = Kolt.typography.body.medium,
+    style: TextStyle = Kolt.typography.m3.bodyMedium,
     letterSpacing: TextUnit = TextUnit.Unspecified,
     textDecoration: TextDecoration? = null,
     textAlign: TextAlign? = null,

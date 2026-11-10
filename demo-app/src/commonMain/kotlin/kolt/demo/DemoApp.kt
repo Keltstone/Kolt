@@ -45,7 +45,7 @@ fun DemoApp(
     platformContent: @Composable () -> Unit = {}
 ) {
     var selectedTab by remember { mutableStateOf(0) }
-    val tabs = listOf("Layouts", "Buttons & Inputs", "Indicators & Images", "${platformName} Platform")
+    val tabs = listOf("Layouts", "Buttons & Inputs", "Indicators & Images", "Themes & Type", "${platformName} Platform")
 
     Scaffold(
         topBar = {
@@ -121,6 +121,7 @@ fun DemoApp(
                     0 -> LayoutsShowcase()
                     1 -> ButtonsInputsShowcase()
                     2 -> IndicatorsImagesShowcase()
+                    3 -> ThemesTypeShowcase()
                     else -> Box(modifier = Modifier.fillMaxSize().padding(16.dp)) {
                         platformContent()
                     }
