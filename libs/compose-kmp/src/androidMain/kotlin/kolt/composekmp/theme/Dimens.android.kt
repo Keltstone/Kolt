@@ -102,6 +102,7 @@ actual fun createSizes(): Sizes {
         imageSmallMediumPlus = dimensionResource(id = R.dimen.image_small_medium_plus),
         illustrationLarge = dimensionResource(id = R.dimen.illustration_large),
         cornerRadiusXXLargeMid = dimensionResource(id = R.dimen.corner_radius_xxlarge_mid),
+        paddingXXLargeMid = dimensionResource(id = R.dimen.padding_xxlarge_mid),
     )
 }
 
@@ -199,5 +200,6 @@ actual fun createUiSizes(): UiSizes {
         imageGiant = uiDimenResource(id = R.dimen.image_giant),
         imageSmallMediumPlus = uiDimenResource(id = R.dimen.image_small_medium_plus),
         cornerRadiusXXLargeMid = uiDimenResource(id = R.dimen.corner_radius_xxlarge_mid),
+        paddingXXLargeMid = uiDimenResource(id = R.dimen.padding_xxlarge_mid),
     )
 }

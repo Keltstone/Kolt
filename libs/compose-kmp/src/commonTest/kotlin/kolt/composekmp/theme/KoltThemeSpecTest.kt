@@ -20,6 +20,7 @@ class KoltThemeSpecTest {
         assertEquals(16.dp, s.paddingMedium); assertEquals(8.dp, s.cornerRadiusNormal)
         assertEquals(14.sp, s.fontSizeMedium); assertEquals(56.dp, s.appBarSize)
         assertEquals(28.dp, s.cornerRadiusXXLargeMid)
+        assertEquals(36.dp, s.paddingXXLargeMid)
         val c = getLightColors()
         assertEquals(Color(0xFFC20F2F), c.topAppBar); assertEquals(Color(0xFFBDBDBD), c.dividerColor)
         assertEquals(Color(0xFFBB86FC), getDarkColors().primary)

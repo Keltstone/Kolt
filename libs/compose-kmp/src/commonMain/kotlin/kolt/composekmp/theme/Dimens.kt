@@ -111,6 +111,8 @@ data class Sizes(
     val imageSmallMediumPlus: Dp = Dp.Unspecified,
     /** 28 dp (M3 extra-large shape) — between [cornerRadiusXXLarge] 24 and [cornerRadiusXXXLarge] 32; appended last. */
     val cornerRadiusXXLargeMid: Dp = Dp.Unspecified,
+    /** 36 dp — between [paddingXXLarge] 32 and [paddingXXXLarge] 40; appended last. */
+    val paddingXXLargeMid: Dp = Dp.Unspecified,
 )
 
 
@@ -216,6 +218,8 @@ data class UiSizes(
     val imageSmallMediumPlus: UiDimen = UiDimen.DynamicDp.Unspecified,
     /** 28 dp — mirrors [Sizes.cornerRadiusXXLargeMid]; appended last. */
     val cornerRadiusXXLargeMid: UiDimen = UiDimen.DynamicDp.Unspecified,
+    /** 36 dp — mirrors [Sizes.paddingXXLargeMid]; appended last. */
+    val paddingXXLargeMid: UiDimen = UiDimen.DynamicDp.Unspecified,
 )
 
 @Composable

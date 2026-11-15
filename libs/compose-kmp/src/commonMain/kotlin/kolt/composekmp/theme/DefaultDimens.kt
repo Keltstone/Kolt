@@ -104,6 +104,7 @@ internal fun defaultSizes(): Sizes = Sizes(
     imageSmallMediumPlus = 56.dp,
     illustrationLarge = 200.dp,
     cornerRadiusXXLargeMid = 28.dp,
+    paddingXXLargeMid = 36.dp,
 )
 
 internal fun defaultUiSizes(): UiSizes = UiSizes(
@@ -198,4 +199,5 @@ internal fun defaultUiSizes(): UiSizes = UiSizes(
     imageGiant = 320.dp.toUiDimen(),
     imageSmallMediumPlus = 56.dp.toUiDimen(),
     cornerRadiusXXLargeMid = 28.dp.toUiDimen(),
+    paddingXXLargeMid = 36.dp.toUiDimen(),
 )
