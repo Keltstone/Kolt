@@ -94,10 +94,10 @@ subprojects {
 //
 // Maven Central / Sonatype (MUST add -PsignRelease; run each project separately due to a known
 // vanniktech SonatypeRepositoryBuildService classloader conflict in multi-module builds):
-//   ./gradlew :libs:bom:publishAllPublicationsToMavenCentralRepository -PisRelease -PsignRelease
+//   ./gradlew :libs:kolt-bom:publishAllPublicationsToMavenCentralRepository -PisRelease -PsignRelease
 //   ./gradlew :libs:utils:publishAllPublicationsToMavenCentralRepository -PisRelease -PsignRelease
 //   ./gradlew :libs:logutils:publishAllPublicationsToMavenCentralRepository -PisRelease -PsignRelease
-//   ./gradlew :libs:compose-utils:publishAllPublicationsToMavenCentralRepository -PisRelease -PsignRelease
+//   ./gradlew :libs:compose:publishAllPublicationsToMavenCentralRepository -PisRelease -PsignRelease
 //   ./gradlew :libs:update-utils:publishAllPublicationsToMavenCentralRepository -PisRelease -PsignRelease
 //   ./gradlew -p build-logic :conventions:publishToSonatype -PisRelease -PsignRelease
 //
@@ -115,14 +115,14 @@ tasks.register("publishAllToMavenLocal") {
     // Convention plugins + catalogs (runs in the included build's context)
     dependsOn(gradle.includedBuild("build-logic").task(":conventions:publishToMavenLocal"))
     // BOM first so libs can resolve constraints when published together
-    dependsOn(":libs:bom:publishToMavenLocal")
+    dependsOn(":libs:kolt-bom:publishToMavenLocal")
     // Runtime libraries
     dependsOn(":libs:logutils:publishToMavenLocal")
     dependsOn(":libs:crashlogs:publishToMavenLocal")
     dependsOn(":libs:crashlogs-no-op:publishToMavenLocal")
     dependsOn(":libs:utils:publishToMavenLocal")
     dependsOn(":libs:compose-kmp:publishToMavenLocal")
-    dependsOn(":libs:compose-utils:publishToMavenLocal")
+    dependsOn(":libs:compose:publishToMavenLocal")
     dependsOn(":libs:update-utils:publishToMavenLocal")
     dependsOn(":libs:location:publishToMavenLocal")
     dependsOn(":libs:location-picker:publishToMavenLocal")
@@ -220,7 +220,7 @@ subprojects {
         resolutionStrategy.dependencySubstitution {
             // Platform (BOM) substitution — must use platform() on both sides
             substitute(platform(module("$koltGroup:kolt-bom")))
-                .using(platform(project(":libs:bom")))
+                .using(platform(project(":libs:kolt-bom")))
             // Library substitutions
             substitute(module("$koltGroup:utils"))
                 .using(project(":libs:utils"))
@@ -233,7 +233,7 @@ subprojects {
             substitute(module("$koltGroup:compose-kmp"))
                 .using(project(":libs:compose-kmp"))
             substitute(module("$koltGroup:compose"))
-                .using(project(":libs:compose-utils"))
+                .using(project(":libs:compose"))
         }
     }
 }

@@ -21,7 +21,7 @@ dependencies {
     implementation("com.google.firebase:firebase-config-ktx")
 
     // compose-utils components (AppsPageScaffold, MessageDialog, buttons, wrappers, etc.)
-    implementation(project(":libs:compose-utils"))
+    implementation(project(":libs:compose"))
 }
 
 mavenPublishing {

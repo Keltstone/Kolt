@@ -70,16 +70,20 @@ rootProject.name = "Kolt"
 
 // ── Runtime library modules ──────────────────────────────────────────────────
 // Each applies the in-repo convention plugins from build-logic.
-include(":libs:bom")            // Bill of Materials — publish first before individual libs
+include(":libs:kolt-bom")            // Bill of Materials — publish first before individual libs
 include(":libs:utils")
 include(":libs:logutils")
 include(":libs:crashlogs")
 include(":libs:crashlogs-no-op")
-include(":libs:compose-utils")
+include(":libs:compose")
 include(":libs:compose-kmp")
 include(":libs:update-utils")
 include(":libs:location")
 include(":libs:location-picker")
 include(":libs:detekt-rules")
+// Project names = published artifactIds, so an includeBuild consumer needs no substitution block
+// (Gradle matches group:name to the project). Directories keep their names.
+project(":libs:kolt-bom").projectDir = file("libs/bom")
+project(":libs:compose").projectDir = file("libs/compose-utils")
 include(":demo-app")
 include(":demo-web")

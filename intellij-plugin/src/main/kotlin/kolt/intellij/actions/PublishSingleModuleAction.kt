@@ -43,8 +43,8 @@ class PublishSingleModuleAction : AnAction(
         ),
         Module(
             label       = "compose-utils",
-            localArgs   = listOf(":libs:compose-utils:publishToMavenLocal"),
-            releaseArgs = listOf(":libs:compose-utils:publishToSonatype", "-PisRelease"),
+            localArgs   = listOf(":libs:compose:publishToMavenLocal"),
+            releaseArgs = listOf(":libs:compose:publishToSonatype", "-PisRelease"),
         ),
         Module(
             label       = "update-utils",

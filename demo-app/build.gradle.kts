@@ -31,7 +31,7 @@ kotlin {
             dependencies {
                 implementation("androidx.activity:activity-compose:1.9.0")
                 implementation("androidx.appcompat:appcompat:1.6.1")
-                implementation(project(":libs:compose-utils"))
+                implementation(project(":libs:compose"))
                 implementation(project(":libs:update-utils"))
                 implementation(project(":libs:location-picker"))
             }

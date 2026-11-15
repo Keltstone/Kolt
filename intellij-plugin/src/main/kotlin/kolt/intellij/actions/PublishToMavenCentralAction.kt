@@ -37,7 +37,7 @@ class PublishToMavenCentralAction : AnAction(
         // Runtime libraries — published from root with per-module task paths
         "logutils"      to listOf(":libs:logutils:publishToSonatype",      "-PisRelease"),
         "utils"         to listOf(":libs:utils:publishToSonatype",          "-PisRelease"),
-        "compose-utils" to listOf(":libs:compose-utils:publishToSonatype", "-PisRelease"),
+        "compose-utils" to listOf(":libs:compose:publishToSonatype", "-PisRelease"),
         "update-utils"  to listOf(":libs:update-utils:publishToSonatype",  "-PisRelease"),
     )
 

@@ -36,12 +36,12 @@ val koltGroups = listOfNotNull(koltGroup).distinct()
 includeBuild(koltLibsDir) {
     dependencySubstitution {
         for (group in koltGroups) {
-            substitute(module("$group:kolt-bom")).using(project(":libs:bom"))
+            substitute(module("$group:kolt-bom")).using(project(":libs:kolt-bom"))
             substitute(module("$group:utils")).using(project(":libs:utils"))
             substitute(module("$group:logutils")).using(project(":libs:logutils"))
             substitute(module("$group:crashlogs")).using(project(":libs:crashlogs"))
             substitute(module("$group:crashlogs-no-op")).using(project(":libs:crashlogs-no-op"))
-            substitute(module("$group:compose")).using(project(":libs:compose-utils"))
+            substitute(module("$group:compose")).using(project(":libs:compose"))
             substitute(module("$group:compose-kmp")).using(project(":libs:compose-kmp"))
             substitute(module("$group:update-utils")).using(project(":libs:update-utils"))
             substitute(module("$group:location")).using(project(":libs:location"))
