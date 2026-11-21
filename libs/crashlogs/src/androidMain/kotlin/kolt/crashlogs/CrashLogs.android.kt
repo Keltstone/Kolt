@@ -45,3 +45,27 @@ internal var appContext: Context? = null
 
 internal actual fun createCrashStorage(): CrashStorage? =
     appContext?.let { FileCrashStorage(File(it.filesDir, "crashlogs")) }
+
+internal actual fun formatTime(millis: Long): String =
+    java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date(millis))
+
+internal actual fun shareText(title: String, text: String) {
+    val ctx = appContext ?: return
+    val send = android.content.Intent(android.content.Intent.ACTION_SEND)
+        .setType("text/plain")
+        .putExtra(android.content.Intent.EXTRA_SUBJECT, title)
+        .putExtra(android.content.Intent.EXTRA_TEXT, text)
+    ctx.startActivity(android.content.Intent.createChooser(send, title).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+}
+
+internal actual fun shareFile(fileName: String, text: String) {
+    val ctx = appContext ?: return
+    val dir = File(ctx.cacheDir, "crashlogs-share").apply { mkdirs() }
+    val file = File(dir, fileName).apply { writeText(text) }
+    val uri = androidx.core.content.FileProvider.getUriForFile(ctx, "${ctx.packageName}.crashlogs.fileprovider", file)
+    val send = android.content.Intent(android.content.Intent.ACTION_SEND)
+        .setType("text/plain")
+        .putExtra(android.content.Intent.EXTRA_STREAM, uri)
+        .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    ctx.startActivity(android.content.Intent.createChooser(send, fileName).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+}

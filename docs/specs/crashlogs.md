@@ -7,7 +7,12 @@ Behaviour:
 - Android auto-installs via App Startup, enabled = FLAG_DEBUGGABLE (like logutils `LogInitializer`). Desktop/iOS: manual `install(true)`. Default off elsewhere.
 - Uncaught hooks: JVM/Android `Thread.setDefaultUncaughtExceptionHandler`; iOS `setUnhandledExceptionHook`.
 - Android notification per recorded entry, best effort (posted from the crash path; may be lost if the process dies first); tap opens `CrashLogsActivity`; skipped if POST_NOTIFICATIONS not granted. Lib never requests it.
-- UI: list (tag, class, message, raw epoch ms) → detail (selectable stack), clear-all, search by text. Plain Material3 (no Kolt UI lib).
+- UI (`CrashLogsScreen`, Chucker-style, Material 3, always light, material-icons-extended 1.7.3): blue (`0xFF1976D2`) top app bar, white content; edge-to-edge (Activity uses `enableEdgeToEdge`, light status icons) with `Scaffold` insets.
+  - List: entries grouped under day headers (newest first); tonal rounded cards with circular icon badge (error colour + `ErrorOutline` for tag `uncaught`, `Warning` for handled), class, message (2 lines), `tag · HH:mm:ss`. Empty/no-match states with icon. App bar: Search (inline field in the bar, back closes it, clear icon), Delete-all (confirm dialog), overflow → share all as text / as file.
+  - Detail: header card (class, message, time, tag) + stack-trace card (monospace, selectable). App bar: Share as text, Share as file.
+  - Time shown local `yyyy-MM-dd HH:mm:ss` (`timeMillis` is the stored crash time).
+  - Share (`expect`): Android chooser (`ACTION_SEND`; file via library `FileProvider` `${applicationId}.crashlogs.fileprovider`, cache dir `crashlogs-share/`); iOS `UIActivityViewController`; desktop text → clipboard, file → `~/.kolt/crashlogs/export/`. Shared text = `Time/Tag/Class/Message` header + stack.
+  - Dependency: Compose Material3 + material-icons-extended (commonMain). No other Kolt lib.
 
 Contracts:
 - `CrashSummary(id, timeMillis, tag, className, message?)`; `CrashEntry(summary, stackTrace)`

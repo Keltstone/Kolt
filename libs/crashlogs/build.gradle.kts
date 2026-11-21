@@ -16,6 +16,8 @@ android {
 }
 
 dependencies {
+    // Icons (frozen CMP artifact, still current); R8 strips unused vectors.
+    "commonMainImplementation"("org.jetbrains.compose.material:material-icons-extended:1.7.3")
     // App Startup powers the auto-installing CrashLogsInitializer on Android.
     "androidMainImplementation"("androidx.startup:startup-runtime:1.2.0")
     // Forwarding of handled errors; compileOnly so it is used only if the app ships Crashlytics.

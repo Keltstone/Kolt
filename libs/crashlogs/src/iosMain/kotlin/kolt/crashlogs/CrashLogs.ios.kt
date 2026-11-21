@@ -17,6 +17,7 @@ import platform.Foundation.create
 import platform.Foundation.stringWithContentsOfFile
 import platform.Foundation.timeIntervalSince1970
 import platform.Foundation.writeToFile
+import platform.UIKit.popoverPresentationController
 
 @OptIn(ExperimentalForeignApi::class)
 private class IosCrashStorage(private val dir: String) : CrashStorage {
@@ -66,4 +67,30 @@ internal actual fun installUncaughtHook(onCrash: (Throwable) -> Unit) {
         onCrash(throwable)
         previous?.invoke(throwable) ?: throwable.printStackTrace()
     }
+}
+
+internal actual fun formatTime(millis: Long): String {
+    val f = platform.Foundation.NSDateFormatter()
+    f.dateFormat = "yyyy-MM-dd HH:mm:ss"
+    return f.stringFromDate(platform.Foundation.NSDate(timeIntervalSinceReferenceDate = millis / 1000.0 - platform.Foundation.NSTimeIntervalSince1970))
+}
+
+private fun present(items: List<Any>) {
+    val root = platform.UIKit.UIApplication.sharedApplication.keyWindow?.rootViewController ?: return
+    var top: platform.UIKit.UIViewController = root
+    while (top.presentedViewController != null) top = top.presentedViewController!!
+    val vc = platform.UIKit.UIActivityViewController(activityItems = items, applicationActivities = null)
+    // iPad needs a popover anchor.
+    vc.setModalPresentationStyle(platform.UIKit.UIModalPresentationPopover)
+    vc.popoverPresentationController?.sourceView = top.view
+    top.presentViewController(vc, animated = true, completion = null)
+}
+
+internal actual fun shareText(title: String, text: String) = present(listOf(text))
+
+@OptIn(BetaInteropApi::class, ExperimentalForeignApi::class)
+internal actual fun shareFile(fileName: String, text: String) {
+    val path = platform.Foundation.NSTemporaryDirectory() + fileName
+    NSString.create(string = text).writeToFile(path, atomically = true, encoding = NSUTF8StringEncoding, error = null)
+    present(listOf(platform.Foundation.NSURL.fileURLWithPath(path)))
 }

@@ -41,3 +41,20 @@ internal actual fun installUncaughtHook(onCrash: (Throwable) -> Unit) {
 
 internal actual fun createCrashStorage(): CrashStorage? =
     FileCrashStorage(File(System.getProperty("user.home"), ".kolt/crashlogs"))
+
+internal actual fun formatTime(millis: Long): String =
+    java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(java.util.Date(millis))
+
+internal actual fun shareText(title: String, text: String) {
+    runCatching {
+        java.awt.Toolkit.getDefaultToolkit().systemClipboard
+            .setContents(java.awt.datatransfer.StringSelection(text), null)
+    }
+}
+
+internal actual fun shareFile(fileName: String, text: String) {
+    runCatching {
+        File(System.getProperty("user.home"), ".kolt/crashlogs/export").apply { mkdirs() }
+            .resolve(fileName).writeText(text)
+    }
+}
