@@ -12,4 +12,4 @@ Edge:
 - Don't nest inside another vertical scroller (unbounded viewport -> no fill, plain scroll).
 - Insets: caller applies system-bar padding outside (the column only sees the space it is given).
 Where: `libs/compose-kmp/src/commonMain/kotlin/kolt/composekmp/components/core/KoltFitColumn.kt`.
-Status: in-progress
+Status: done (compiled via BizUp includeBuild; not device-tested)
