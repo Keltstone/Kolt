@@ -1,0 +1,1 @@
+../android/screenshot-testing.md

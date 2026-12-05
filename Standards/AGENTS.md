@@ -1,3 +1,4 @@
+<!-- KOLT:BEGIN -->
 # Agent Steering — pick the project type first
 
 Read this before generating any code in a KMP, Android Compose, or pure Swift (macOS) project.
@@ -52,3 +53,5 @@ The Swift set keeps the same architecture and non-negotiables philosophy
 exposure check) in Swift/SwiftUI terms, adds macOS-specific rules
 (`Process`+`Pipe`, `NSStatusItem`, `LSUIElement`, notarization), and has no
 Kolt reuse — Kolt is Kotlin.
+
+<!-- KOLT:END -->

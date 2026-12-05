@@ -27,6 +27,7 @@ entirely otherwise:
 | [kolt-libs.md](kolt-libs.md) | about to add a dependency or write a new util/component, **and** `Kolt/libs` exists in this workspace — check first, its vetted pieces are mandatory to reuse | `Kolt/libs` isn't present — the rest of this steering set doesn't need it |
 | [kolt-libs-reference.md](kolt-libs-reference.md) | `kolt-libs.md`'s table already pointed you at a module (usually `location-picker`) and you need more than the one-line summary | the table's one-liner already answers it |
 | [testing.md](testing.md) | write a unit test for a UseCase/ViewModel, or reach for a mocking library | the task has no test-writing in it |
+| [screenshot-testing.md](screenshot-testing.md) | the user **explicitly** asks to set up, update or review screenshot tests / the screenshot gallery | always otherwise. Opt-in: never set it up unprompted, and never read it for ordinary UI or test work |
 | [tooling.md](tooling.md) | set up or edit Konsist/Detekt/ktlint config, or a `./gradlew check` failure needs fixing | not touching lint/architecture-test config |
 | [release.md](release.md) | prepare a build for release: version bump, R8/signing, launch optimization + baseline profile, whole-journey tests, store checklist, staged rollout | the task is ordinary feature/bug work, not a release |
 
