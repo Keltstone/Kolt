@@ -3,6 +3,12 @@
 **Opt-in only.** Use this file only when the user explicitly asks to set up, update or review
 screenshot tests or the screenshot gallery. Otherwise don't read it and don't set any of this up.
 
+**While fixing a screen, run the screenshot/baseline check for that screen only** (pass its name to
+the runner, e.g. `scripts/baseline/baseline.sh <screen>`; add `--no-app` to re-diff last captures).
+Run the full suite only at the start (to find failures) and at the end (to confirm no regressions).
+
+(The sections below are the Roborazzi path; Step 0 covers the prototype-baseline alternative.)
+
 The stack is Roborazzi + Robolectric + ComposablePreviewScanner. It runs on the JVM, with no emulator.
 It captures every `@Preview` across the form factors, densities, font scales, themes and locales the
 project supports. It also builds a navigable HTML gallery per display combo in `docs/screenshots/`.
@@ -13,6 +19,51 @@ The user's words in the request (`phone only`, `skip RTL`, `update`, `review`) o
 Assets (`$S` below) are in `.standards/screenshot-testing/`, reached through the consuming app's
 `.standards` symlink. From inside the Standards repo, use `steering/<android|kmp>/screenshot-testing/`.
 
+## Step 0: ask which kind (MUST, before anything else)
+
+"Screenshot tests" can mean two different things. If the user did not say which, ask once, then follow only that path:
+
+1. **Roborazzi/Paparazzi style** (this file, sections below): JVM, no device, goldens are the app's own earlier
+   screenshots. Catches *regressions* ("did this screen change?"). It cannot say whether the screen is right.
+2. **Prototype baseline**: goldens are screenshots of an HTML prototype, compared with the app captured on a
+   device. Measures *fidelity* ("how close is the app to the design?") as a percentage per screen.
+   Pick this when the project has an HTML prototype as design source of truth.
+
+**When to bring this up** (both are suggestions; never set anything up without a yes):
+- **Setting up a project**, or the user asks for screenshot tests: ask which kind (above) and offer the Kolt debug-screens module.
+- **Before you take screenshots of the running app yourself** (to verify UI, compare with a prototype, sweep screens): stop and suggest
+  the scripted route first. Say it costs tokens each time and that a one-time setup (debug screens + `baseline.sh`) lets the user run
+  the capture and you read only the report. If the project has no debug-screens entry yet, offer to add it. Proceed with manual
+  screenshots only if the user declines.
+
+**Debug entry = Kolt `debug-screens`** (`libs/debug-screens`, artifact `io.github.keltstone.kolt:debug-screens`; README there). It is KMP
+(`commonMain` registry + `DebugScreenHost`, `androidMain` `KoltDebugScreenActivity`, `desktopMain` `debugScreensMain`; iOS later) and
+cheap in Android-only projects: add the dependency to the debug configuration, subclass `KoltDebugScreenActivity` in `src/debug`
+(exported in the debug manifest), register screens with `debugScreens { screen("name") { scenario -> ... } }`, done. In a KMP project put
+the registry and fixtures in a shared debug source set so every platform reuses one set of fake data. Extras: `debug_screen`,
+`debug_dark`, `debug_scenario`. Never ship the entry activity in release.
+
+For option 2 do not use sections 1-6 below. Instead:
+- **Advise the user first**: the prototype must be a pixel-exact replica of the intended app screens, or the
+  percentage is meaningless. One platform per prototype, fixed device preset (e.g. 360dp wide), every screen
+  state reachable by id (e.g. `?state=<id>&dark=1` or a state selector), no animation, clock or live data.
+  If the prototype is not like that yet, say so and have the prototype fixed before building the baseline.
+- The app needs a way to launch any screen directly: the Kolt `debug-screens` entry above (or an equivalent debug-only
+  activity), so no tap-navigation is scripted.
+- Build one interactive script (menu + flags), reference implementation: KeelPass `scripts/baseline/baseline.sh`
+  (menu: capture + compare, re-record goldens, compare only, open report). Capture on device with `adb screencap`
+  at a density matching the prototype width; capture prototype goldens with Playwright; compare with Pillow
+  (blur, mask status/nav bars, per-pixel threshold); write `report.json` + `report.html` (prototype | app | diff,
+  worst first). Needs a per-project screen map (`app screen | prototype page/state`).
+- **Data must match**: the app's debug/preview fixtures must copy the prototype's sample data verbatim (names, strings,
+  counts, toggles, dates). A text difference vs the prototype is a fixture bug, not a design bug: fix the fixture first.
+  List each screen's sample data in the prototype or the project's baseline spec.
+- Report **two scores**: strict (blur ~2px, tolerates font antialiasing only) and layout match (blur ~8px, ignores glyph/data
+  differences, keeps layout/colour/sizes). Low strict + high layout = data/text mismatch; both low = real design drift.
+- Prototype goldens are committed and **re-recorded only on request or when a prototype changed**, never on every run.
+- Never run the capture yourself to "check": the user runs the script; you read only `report.json` and the worst diffs.
+- The prototype stays read-only for the script and for you (only its owner edits it).
+
 ## Done when
 
 1. `./gradlew :<ui>:recordScreenshots` captures every `@Preview` × matrix combo to
@@ -21,11 +72,14 @@ Assets (`$S` below) are in `.standards/screenshot-testing/`, reached through the
    `<Name>` the function minus `Preview`, plus `_<name>` for `@Preview(name = …)`.
 2. `./gradlew :<ui>:screenshotGallery` (also run by `recordScreenshots`) writes `docs/screenshots/index.html` (tree by module/package,
    every combo of a composable side by side), one navigable `docs/screenshots/_combos/<combo>.html` per combo, and AI review sheets in `<ui>/build/screenshot-sheets/`.
-3. `./gradlew :<ui>:verifyScreenshots` passes.
+3. Changed-screens review works (section 4b): after a record, `git status` on `docs/screenshots` lists what changed and
+   before|after pairs are built for review. **No pass/fail gate**: screens change on purpose all the time, so
+   committing the PNGs together with the code *is* accepting the change, and git history is the tracker.
+   `verifyScreenshots` stays available for manual use only; never wire it into CI or the default test run.
 4. The report (format at the end) is sent. Then stop. Don't fix UI bugs you find. List them instead.
 
 **Always create the Gradle tasks (MUST).** Every setup ends with two stable tasks in the UI module:
-`recordScreenshots` (record goldens + gallery) and `verifyScreenshots` (compare against goldens). The
+`recordScreenshots` (record goldens + gallery) and `verifyScreenshots` (compare against goldens; manual use only, never a gate). The
 gallery template registers both; on a flavored module set `extra["screenshots.variant"] = "<Flavor>Debug"`
 before applying it. Never leave the user with only the raw, flavor-specific `*Roborazzi<Variant>` names.
 Also create one pair **per preview module**, `recordScreenshots<Module>` / `verifyScreenshots<Module>`
@@ -43,7 +97,7 @@ before applying the template. One harness, no per-module test copies: each task 
   - when the user says `review`.
 
   Do the review in **one subagent** that reads the sheets and returns at most 10 lines (`sheet → screen → problem`). The images never enter the main context.
-- **On verify failures:** list them with `ls <ui>/build/outputs/roborazzi/*_compare.png | head`. Open at most 3 `_compare` images, in the subagent, and only if the user asks why.
+- **Changed-screens review:** review only the before|after pairs of PNGs changed vs `HEAD` (section 4b), in one subagent, ≤15 lines. Never re-review unchanged screens.
 - **Write no per-screen tests.** Previews drive everything. More coverage means more previews, not more test code.
 - **Install nothing beyond the 4 libraries below.** Don't set up CI unless asked.
 
@@ -192,8 +246,23 @@ Also:
 
 **Then:**
 
-1. Run `verifyScreenshots` once. It must pass on the same OS that recorded. Roborazzi output differs slightly between macOS and Linux, so record on the OS that verifies (usually CI's).
-2. Have one subagent review the sheets (rules above).
+1. Have one subagent review the sheets (rules above). This first full review is the only one over every screen.
+2. Tell the user to commit `docs/screenshots` with the setup: that commit is the baseline for every later review.
+
+### 4b. Changed-screens review (every later record)
+
+Add this to the project's test runner script (or a small `scripts/` one if none exists), run after each record:
+
+```bash
+git status --porcelain -uall -- docs/screenshots   # ' M' changed, '??' new, ' D' removed (PNG only)
+git show "HEAD:$f" > before.png                     # per changed PNG
+magick before.png "$f" -resize x900 +append +repage -resize '1200x>' "<ui>/build/screenshot-review/<path with / as __>.png"
+```
+
+Print the changed/new/removed list and counts, then offer an AI review of the pairs (`claude -p --allowedTools Read "…"`,
+≤15 lines: what changed, anything broken). The user decides: intended means commit the PNGs with the code; not intended
+means that screen regressed. No baseline yet (nothing committed) means say so and stop.
+CI runs unit tests with `-PskipScreenshots` only. Without a verify gate, CI no longer needs to match the recording OS.
 
 ## 5. Coverage gaps (report them; add previews only if the user agrees)
 
@@ -225,5 +294,5 @@ Form factors: phone[, large, wear, tv, desktop]   Combos: N   Previews: P   Shot
 Gallery: docs/screenshots/index.html
 Skipped previews: k (names…)      Screens without preview: m (top names…)
 Sheet review: <subagent's ≤10 lines, or "not run">
-Commands: ./gradlew :<ui>:recordScreenshots | :<ui>:verifyScreenshots | per module: :<ui>:recordScreenshots<Module> / verifyScreenshots<Module>
+Commands: ./gradlew :<ui>:recordScreenshots (then changed-screens review) | per module: :<ui>:recordScreenshots<Module> | manual only: verifyScreenshots
 ```

@@ -46,6 +46,7 @@ includeBuild(koltLibsDir) {
             substitute(module("$group:update-utils")).using(project(":libs:update-utils"))
             substitute(module("$group:location")).using(project(":libs:location"))
             substitute(module("$group:location-picker")).using(project(":libs:location-picker"))
+            substitute(module("$group:debug-screens")).using(project(":libs:debug-screens"))
             substitute(module("$group:detekt-rules")).using(project(":libs:detekt-rules"))
         }
     }

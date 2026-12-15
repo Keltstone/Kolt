@@ -10,7 +10,7 @@
 #   ./scripts/link-standards.sh --select         Select projects to link by number
 #   ./scripts/link-standards.sh --unlink [--yes] Remove steering symlinks from all listed projects
 #   ./scripts/link-standards.sh --file <path>    Use custom data file
-#   ./scripts/link-standards.sh <type> <path>    Link a specific project (type: kmp|android|swift)
+#   ./scripts/link-standards.sh <type> <path>    Link a specific project (type: kmp|android|swift|flutter)
 #   ./scripts/link-standards.sh --help           Show this message
 # ─────────────────────────────────────────────────────────────────────────────
 set -eo pipefail
@@ -77,6 +77,12 @@ detect_project_type() {
     # Exclude IntelliJ plugins or build-logic
     if [[ "$(basename "$dir")" == "intellij-plugin" || "$(basename "$dir")" == "build-logic" ]]; then
         echo "unknown"
+        return
+    fi
+
+    # 00. Flutter: pubspec.yaml depending on the flutter SDK (its android/ios folders must not match Android/Swift).
+    if [[ -f "$dir/pubspec.yaml" ]] && grep -qE "^[[:space:]]+sdk:[[:space:]]*flutter" "$dir/pubspec.yaml"; then
+        echo "flutter"
         return
     fi
 
@@ -154,8 +160,8 @@ link_project() {
     local target="$2"
 
     case "$type" in
-        kmp|android|swift) ;;
-        *) err "Invalid type '${type}'. Must be 'kmp', 'android' or 'swift'."; return 1 ;;
+        kmp|android|swift|flutter) ;;
+        *) err "Invalid type '${type}'. Must be 'kmp', 'android', 'swift' or 'flutter'."; return 1 ;;
     esac
 
     local steering_dir="${STANDARDS_DIR}/steering/${type}"
@@ -217,7 +223,7 @@ update_project_list() {
     # 1. Root & subprojects with settings.gradle / settings.gradle.kts, Package.swift, *.xcodeproj or existing .standards
     while IFS= read -r dir; do
         [[ -n "$dir" ]] && candidates+=("$dir")
-    done < <(find "$TECH_DIR" -maxdepth 6 \( -name "settings.gradle" -o -name "settings.gradle.kts" -o -name "Package.swift" -o -name "*.xcodeproj" -o -name ".standards" \) \
+    done < <(find "$TECH_DIR" -maxdepth 6 \( -name "settings.gradle" -o -name "settings.gradle.kts" -o -name "Package.swift" -o -name "pubspec.yaml" -o -name "*.xcodeproj" -o -name ".standards" \) \
         -not -path "*/.build/*" \
         -not -path "*/SourcePackages/*" \
         -not -path "*/Pods/*" \
@@ -251,12 +257,13 @@ update_project_list() {
     local android_projects=()
     local kmp_projects=()
     local swift_projects=()
+    local flutter_projects=()
     local kolt_projects=()
 
     for dir in "${unique_candidates[@]}"; do
         local type
         type="$(detect_project_type "$dir")"
-        if [[ "$type" != "kmp" && "$type" != "android" && "$type" != "swift" ]]; then
+        if [[ "$type" != "kmp" && "$type" != "android" && "$type" != "swift" && "$type" != "flutter" ]]; then
             continue
         fi
 
@@ -268,6 +275,8 @@ update_project_list() {
             android_projects+=("${type}|${rel}")
         elif [[ "$type" == "swift" ]]; then
             swift_projects+=("${type}|${rel}")
+        elif [[ "$type" == "flutter" ]]; then
+            flutter_projects+=("${type}|${rel}")
         else
             kmp_projects+=("${type}|${rel}")
         fi
@@ -281,7 +290,7 @@ update_project_list() {
         echo "# FORMAT:"
         echo "#   <type>  <project_path>"
         echo "#"
-        echo "#   - <type>: 'android', 'kmp' or 'swift'"
+        echo "#   - <type>: 'android', 'kmp', 'swift' or 'flutter'"
         echo "#   - <project_path>: Relative to Tech root (or absolute path)"
         echo "#   - Lines beginning with '#' or empty lines are ignored."
         echo "# ─────────────────────────────────────────────────────────────────────────────"
@@ -307,6 +316,13 @@ update_project_list() {
             printf "%-10s %s\n" "$t" "$r"
         done
         echo ""
+        echo "# Flutter Projects"
+        for p in "${flutter_projects[@]}"; do
+            local t="${p%%|*}"
+            local r="${p#*|}"
+            printf "%-10s %s\n" "$t" "$r"
+        done
+        echo ""
         echo "# Kolt Repository & Subprojects"
         for p in "${kolt_projects[@]}"; do
             local t="${p%%|*}"
@@ -315,9 +331,9 @@ update_project_list() {
         done
     } > "$DATA_FILE"
 
-    local total_count=$((${#android_projects[@]} + ${#kmp_projects[@]} + ${#swift_projects[@]} + ${#kolt_projects[@]}))
+    local total_count=$((${#android_projects[@]} + ${#kmp_projects[@]} + ${#swift_projects[@]} + ${#flutter_projects[@]} + ${#kolt_projects[@]}))
     success "Updated ${DATA_FILE}"
-    info "Found ${total_count} projects: ${#android_projects[@]} Android, ${#kmp_projects[@]} KMP, ${#swift_projects[@]} Swift, ${#kolt_projects[@]} Kolt subprojects."
+    info "Found ${total_count} projects: ${#android_projects[@]} Android, ${#kmp_projects[@]} KMP, ${#swift_projects[@]} Swift, ${#flutter_projects[@]} Flutter, ${#kolt_projects[@]} Kolt subprojects."
 }
 
 # ── Option 2: List projects with type and status ─────────────────────────────
@@ -367,6 +383,7 @@ list_projects() {
         local type_color="$CYAN"
         [[ "$type" == "android" ]] && type_color="$GREEN"
         [[ "$type" == "swift" ]] && type_color="$YELLOW"
+        [[ "$type" == "flutter" ]] && type_color="$BLUE"
 
         printf "  %2d) %b%-9s%b %-45s [%b]\n" "$idx" "$type_color" "[$type]" "$NC" "$display_path" "$status"
         ((idx++))
@@ -481,6 +498,7 @@ link_selected() {
         local type_color="$CYAN"
         [[ "$type" == "android" ]] && type_color="$GREEN"
         [[ "$type" == "swift" ]] && type_color="$YELLOW"
+        [[ "$type" == "flutter" ]] && type_color="$BLUE"
 
         printf "  %2d) %b%-9s%b %-45s [%b]\n" "$idx" "$type_color" "[$type]" "$NC" "$display_path" "$status"
         ((idx++))
@@ -574,7 +592,7 @@ interactive_menu() {
         echo -e "  Standards Source: ${CYAN}${STANDARDS_DIR}${NC}"
         echo -e "  Data File:        ${CYAN}${DATA_FILE}${NC}"
         echo ""
-        echo -e "  ${GREEN}1)${NC} Update the project lists in Tech folder with proper type (kmp/android/swift)"
+        echo -e "  ${GREEN}1)${NC} Update the project lists in Tech folder with proper type (kmp/android/swift/flutter)"
         echo -e "  ${GREEN}2)${NC} List the projects with its type and status"
         echo -e "  ${GREEN}3)${NC} Link standards to all projects"
         echo -e "  ${GREEN}4)${NC} Link standards to selected projects with project numbers"
@@ -619,7 +637,7 @@ show_help() {
     sed -n '2,14p' "$0" | sed 's/^# //' | sed 's/^#//'
     echo ""
     echo "INTERACTIVE OPTIONS:"
-    echo "  1) Update project list in Tech root with proper type (kmp/android/swift)"
+    echo "  1) Update project list in Tech root with proper type (kmp/android/swift/flutter)"
     echo "  2) List configured projects with type and link status"
     echo "  3) Link standards to all projects"
     echo "  4) Link standards to selected projects with project numbers"

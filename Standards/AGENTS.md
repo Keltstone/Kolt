@@ -1,7 +1,7 @@
 <!-- KOLT:BEGIN -->
 # Agent Steering — pick the project type first
 
-Read this before generating any code in a KMP, Android Compose, or pure Swift (macOS) project.
+Read this before generating any code in a KMP, Android Compose, pure Swift (macOS), or Flutter project.
 These rules are mandatory, not suggestions — an AI agent (Claude, Gemini, or
 otherwise) must follow them by default without being re-asked per task.
 
@@ -21,7 +21,7 @@ spec/doc, stuck) — the set's `AGENTS.md` carries the headlines.
 Documentation layout is fixed: `docs/specs/` (compact recovery specs) and
 `docs/user/` (user docs, only when asked).
 
-This repo holds three full, independent steering sets. Detect which one
+This repo holds four full, independent steering sets. Detect which one
 applies to *this* project, then load only that one — don't read both, and
 don't read either speculatively before you're about to write code:
 
@@ -30,9 +30,10 @@ don't read either speculatively before you're about to write code:
 | **KMP** | `commonMain`/`iosMain` (or another non-JVM target) exists, or `build.gradle.kts`/`settings.gradle.kts` applies `kotlin("multiplatform")` / `org.jetbrains.kotlin.multiplatform` | [steering/kmp/AGENTS.md](steering/kmp/AGENTS.md) |
 | **Android-only** | Only Android Gradle modules (`com.android.application`/`com.android.library`), no `commonMain`/`iosMain`, no multiplatform plugin | [steering/android/AGENTS.md](steering/android/AGENTS.md) |
 | **Swift (macOS)** | `Package.swift` or `*.xcodeproj` at the project root and **no** Gradle build (`settings.gradle*`/`build.gradle*`) — a KMP/Android repo's `iosApp` Xcode project does *not* make it Swift | [steering/swift/AGENTS.md](steering/swift/AGENTS.md) |
+| **Flutter (Dart)** | `pubspec.yaml` at the project root with a `flutter:` SDK dependency (`sdk: flutter`) — its generated `android/` and `ios/` folders do *not* make it Android or Swift | [steering/flutter/AGENTS.md](steering/flutter/AGENTS.md) |
 
 Detection is a repo check, not a question to default on: look for
-`Package.swift`/`*.xcodeproj` without Gradle (Swift), then at
+`pubspec.yaml` with `sdk: flutter` (Flutter), `Package.swift`/`*.xcodeproj` without Gradle (Swift), then at
 `settings.gradle.kts`'s included modules and the root/app `build.gradle.kts`
 plugins block, or just check whether an `iosMain`/`commonMain` source
 directory exists anywhere. If the repo is empty/brand new and genuinely
@@ -53,5 +54,9 @@ The Swift set keeps the same architecture and non-negotiables philosophy
 exposure check) in Swift/SwiftUI terms, adds macOS-specific rules
 (`Process`+`Pipe`, `NSStatusItem`, `LSUIElement`, notarization), and has no
 Kolt reuse — Kolt is Kotlin.
+
+The Flutter set keeps the same philosophy (clean layers, unidirectional state
+with `flutter_bloc`, `go_router`, theming via `ThemeExtension`, testing,
+exposure check) in Dart/Flutter terms and has no Kolt reuse — Kolt is Kotlin.
 
 <!-- KOLT:END -->
