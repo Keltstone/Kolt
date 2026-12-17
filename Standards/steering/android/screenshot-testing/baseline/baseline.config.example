@@ -1,0 +1,29 @@
+# baseline.config -- the app-specific half of the baseline engine. Copy to <app>/scripts/baseline/baseline.config and edit.
+# Sourced by baseline.sh. Use ${VAR:-default} so env / .baseline.env (KEY=VALUE lines, repo root, gitignored) can override.
+APP_NAME="${APP_NAME:-MyApp}"
+PKG="${PKG:-com.example.app}"
+# Launch intent args for `adb shell am start` (plain assignment: braces inside ${VAR:-...} would end the expansion). Placeholders: {screen} {dark}(true|false) {scenario} {today}(FIXED_TODAY). The app's debug entry must honour them.
+[ -n "${LAUNCH_ARGS:-}" ] || LAUNCH_ARGS='-n com.example.app/.DebugActivity --es debug_screen {screen} --ez debug_dark {dark} --ei debug_scenario {scenario} --es debug_today {today}'
+[ -n "${LAUNCH_TILE_ARGS:-}" ] || LAUNCH_TILE_ARGS='--ei debug_scroll_px {px}'   # appended for `tile` registry rows
+WARMUP_SCREEN="${WARMUP_SCREEN:-}"                                 # screen to open once before capture (cold start renders grey); default = first screen
+REGISTRY="${REGISTRY:-$ROOT/scripts/baseline/registry.tsv}"        # name|patch json|scenario|tall px or tile|capture body/phone|app Y/N|note|setup js
+PROFILES_FILE="${PROFILES_FILE:-}"                                 # default: engine profiles.conf
+THRESHOLDS_FILE="${THRESHOLDS_FILE:-}"                             # screen|pass_pct|block_pct  (optional)
+MASKS_FILE="${MASKS_FILE:-}"                                       # screen|profile or *|x0,y0,x1,y1 in dp, body-relative (optional)
+FIXED_TODAY="${FIXED_TODAY:-2025-12-17}"                           # same date for app (via {today}) and prototype (Date frozen)
+FULL_FONTS="${FULL_FONTS:-1.0,1.3}"                                # fonts of --matrix full
+# Prototype (design source of truth)
+PROTO_URL="${PROTO_URL:-http://localhost:8766/index.html}"         # served from PROTO_DIR as server root
+PROTO_DIR="${PROTO_DIR:-$ROOT/docs/prototype/public}"
+PROTO_ADAPTER="${PROTO_ADAPTER:-$ROOT/scripts/baseline/proto_adapter.js}"   # defines window.__bl (see proto_capture.py)
+PROTO_WIDTH_DP="${PROTO_WIDTH_DP:-360}"
+# Freshness / build
+SRC_DIRS="${SRC_DIRS:-androidApp/src shared}"                      # installed app must be newer than the newest file here
+EXPECTED_VERSION_CMD="${EXPECTED_VERSION_CMD:-}"                   # optional: prints a string that must appear in installed versionName/versionCode
+BUILD_CMD="${BUILD_CMD:-./gradlew :androidApp:assembleDebug -q --console=plain}"   # only run by --install
+APK_PATH="${APK_PATH:-androidApp/build/outputs/apk/debug/androidApp-debug.apk}"
+FIXTURE_GEN_CMD="${FIXTURE_GEN_CMD:-}"                             # optional, run by --gen-fixtures (e.g. python3 scripts/baseline/gen_*_fixture.py)
+# Output / tuning
+BASE="${BASE:-$ROOT/tests/baseline}"                               # runs/<ts>/, golden/<profile>/<theme>/font<f>/<screen>.png
+KEEP_RUNS="${KEEP_RUNS:-5}"
+PASS_PCT="${PASS_PCT:-3}"; BLOCK_PCT="${BLOCK_PCT:-20}"; THRESH="${THRESH:-40}"

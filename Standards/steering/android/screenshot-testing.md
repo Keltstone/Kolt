@@ -6,6 +6,7 @@ screenshot tests or the screenshot gallery. Otherwise don't read it and don't se
 **While fixing a screen, run the screenshot/baseline check for that screen only** (pass its name to
 the runner, e.g. `scripts/baseline/baseline.sh <screen>`; add `--no-app` to re-diff last captures).
 Run the full suite only at the start (to find failures) and at the end (to confirm no regressions).
+The runner is the shared engine in [Prototype baseline engine](#prototype-baseline-engine-option-2) below.
 
 (The sections below are the Roborazzi path; Step 0 covers the prototype-baseline alternative.)
 
@@ -50,19 +51,70 @@ For option 2 do not use sections 1-6 below. Instead:
   If the prototype is not like that yet, say so and have the prototype fixed before building the baseline.
 - The app needs a way to launch any screen directly: the Kolt `debug-screens` entry above (or an equivalent debug-only
   activity), so no tap-navigation is scripted.
-- Build one interactive script (menu + flags), reference implementation: KeelPass `scripts/baseline/baseline.sh`
-  (menu: capture + compare, re-record goldens, compare only, open report). Capture on device with `adb screencap`
-  at a density matching the prototype width; capture prototype goldens with Playwright; compare with Pillow
-  (blur, mask status/nav bars, per-pixel threshold); write `report.json` + `report.html` (prototype | app | diff,
-  worst first). Needs a per-project screen map (`app screen | prototype page/state`).
+- Use the shared engine `$S/baseline/` (below); don't write a per-app script. Add only the app's `baseline.config`, registry and
+  prototype adapter. It captures on device with `adb screencap`, records prototype goldens with Playwright, and compares with Pillow.
+  Needs a per-project screen map (the registry: `app screen | prototype state`).
 - **Data must match**: the app's debug/preview fixtures must copy the prototype's sample data verbatim (names, strings,
   counts, toggles, dates). A text difference vs the prototype is a fixture bug, not a design bug: fix the fixture first.
   List each screen's sample data in the prototype or the project's baseline spec.
 - Report **two scores**: strict (blur ~2px, tolerates font antialiasing only) and layout match (blur ~8px, ignores glyph/data
   differences, keeps layout/colour/sizes). Low strict + high layout = data/text mismatch; both low = real design drift.
 - Prototype goldens are committed and **re-recorded only on request or when a prototype changed**, never on every run.
-- Never run the capture yourself to "check": the user runs the script; you read only `report.json` and the worst diffs.
+- Never run the capture yourself to "check": the user runs the script; you read only the verdict table (`verdict.txt`) and, for a failure, its diff image.
 - The prototype stays read-only for the script and for you (only its owner edits it).
+
+## Prototype baseline engine (option 2)
+
+Engine: `$S/baseline/` (`baseline.sh`, `compare.py`, `blocks.py`, `proto_capture.py`, `device-state.sh`, `selftest.sh`, `profiles.conf`,
+`baseline.config.example`). One engine for every app; app-specific parts live in the app. Reference app: Calendar `scripts/baseline/`.
+
+**App side** (`scripts/baseline/`): `baseline.config` (copy `baseline.config.example`: package, launch intent template, registry path, prototype
+URL/dir/adapter, fixed date, source dirs, build command), `registry.tsv`, `proto_adapter.js`, optional `thresholds.tsv`, `masks.tsv`, `gen_*_fixture.py`,
+and a 3-line `baseline.sh` wrapper that sets `ROOT`, `BASELINE_CONFIG` and execs `.standards/screenshot-testing/baseline/baseline.sh`.
+`.baseline.env` (repo root, gitignored, `KEY=VALUE`) overrides any config var, e.g. `PROTO_URL`, `SERIAL`. Gitignore `tests/baseline/runs/` and `tests/baseline/.state/`; commit `tests/baseline/golden/`.
+
+**Flags** (`baseline.sh --help`):
+
+| Flag | Meaning |
+|---|---|
+| `[screen ...]` | limit to registry screens (rows with app=Y); none = all |
+| `--profile a,b\|all` | device profiles from `profiles.conf`; default `phone-compact` |
+| `--theme light\|dark\|both` | default `both` |
+| `--font 1.0,1.3` | font scales; default `1.0` |
+| `--matrix small\|full` | small = the defaults above. `full` = all profiles x both themes x `FULL_FONTS`; prints capture count + time estimate, asks to confirm |
+| `--update-goldens` | record goldens for the selection. Asks to confirm, or `--yes`. Never automatic, never on mismatch. Missing golden = `NOGOLDEN`, not auto-created |
+| `--no-app` | no device: re-compare the newest complete run's captures |
+| `--install` | run `BUILD_CMD` + `adb install` first. This is the explicit build/install approval; never pass it for the user |
+| `--serial S` | adb serial. Without it: the only ready emulator; a physical device is never touched unless `S` is given |
+| `--restore` | put the device back from its saved pre-run state (after kill -9 / crash) |
+| `--selftest` | no device: config, registry, profiles, state parse, restore (save/mutate/restore, kill -9 + `--restore`, INT/TERM), preflight refusals |
+| `--coverage` / `--gen-fixtures` | registry coverage / run `FIXTURE_GEN_CMD` |
+| `--skip-version-check` `--keep N` `--yes` | skip installed-app freshness / keep N runs (default 5) / answer yes |
+
+**Safety.** Before touching anything it records wm size + density overrides, font scale, night mode, animation scales, demo mode, rotation
+(`tests/baseline/.state/<serial>.state`, plain `KEY=VALUE`, never sourced) and restores exactly those on EXIT/INT/TERM. A killed run (kill -9) leaves the
+file: the next run refuses to start until `baseline.sh --restore`. Restore is idempotent. Preflight (nothing modified on failure): adb state must be `device`
+(unauthorized/offline print the fix), one target, app installed and not older than `SRC_DIRS` (optional `EXPECTED_VERSION_CMD`), prototype reachable
+(only when recording prototype goldens; auto-served from `PROTO_DIR` as server root, `PROTO_URL` default `http://localhost:8766/index.html`).
+Each run writes a new `tests/baseline/runs/<ts>/`; old runs are pruned only after a run completes, keeping `KEEP_RUNS`.
+
+**Profiles** (`profiles.conf`, `name|WxH|dpi|status_px|nav_px`; blank bars scale from 118/72 px at 480 dpi): `phone-compact` 1080x2400@480, `phone-large` 1440x3120@560,
+`small` 720x1280@320, `tablet` 1600x2560@320. To add one: append a line (an app may point `PROFILES_FILE` at its own file).
+
+**Goldens**: `golden/<profile>/<theme>/font<f>/<screen>.png` + `manifest.json` (profile, size, dpi, font, theme, date, tool version, device/app version when
+captured on device, per-screen source). Source rule: a profile whose dp width equals `PROTO_WIDTH_DP` at font 1.0 uses the prototype (design fidelity);
+any other profile/font uses the app's own accepted capture (regression only: it cannot say the screen is right). Volatile content: status clock frozen
+via demo mode and system bars cropped; `FIXED_TODAY` is passed to the app as `{today}` in `LAUNCH_ARGS` (the debug entry must honour it) and freezes `Date`
+in the prototype; `masks.tsv` (`screen|profile or *|x0,y0,x1,y1` in dp) paints regions grey in both images.
+
+**Comparison**: a capture passes when strict diff <= `PASS_PCT` (3) and the worst ink block (`blocks.py`: text lines/cards found in the golden) <= `BLOCK_PCT` (20);
+per-screen overrides in `thresholds.tsv` (`screen|pass_pct|block_pct`). Output is one compact table (screen x profile/theme: `PASS|FAIL|WARN|MISSING|NOGOLDEN` + diff %),
+then one line per failure with diff %, worst block (y range), and the diff image path. No inline images; `report.json` has everything. A scroll-length mismatch is flagged as likely sample data, not design.
+Diagnose drift: `python3 blocks.py <run dir> <profile/theme/fontX> <screen>`.
+
+**Add a screen**: add a registry row (`name|state patch JSON|scenario|tall px or tile|body or phone|Y|note|setup JS`), register the same name in the app's debug entry,
+run `baseline.sh <name> --update-goldens`, then `baseline.sh <name>`. **Add a profile**: line in `profiles.conf`, then `--profile <name> --update-goldens`.
+**New app**: copy `baseline.config.example`, write registry + `proto_adapter.js` (defines `window.__bl`: `apply(patch, dark, js)`, `body()`, `phone()`, `expandCss`), add the wrapper, run `--selftest`.
 
 ## Done when
 
